@@ -1,47 +1,39 @@
-package page;
+package login;
+
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.Test;
 
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.FindBy;
-import org.openqa.selenium.support.PageFactory;
+import page.HomePage;
+import page.LoginPage;
 
-public class LoginPage
-{
+import java.time.Duration;
+
+public class LoginTest {
+
+    private LoginPage loginPage;
+    private HomePage homePage;
     private WebDriver driver;
+    String username = "tomsmith";
+    String password = "SuperSecretPassword!";
 
-    //  locators
-    @FindBy(id = "username")
-    private WebElement username;
-
-    @FindBy(xpath = "//input[@type='password']")
-    private WebElement password;
-
-    @FindBy(css = "#login > button")
-    private WebElement loginButton;
-
-    // Constructor
-    public LoginPage(WebDriver driver)
-    {
-        this.driver = driver;
-        // CORRECTION: call static initElements
-        PageFactory.initElements(driver, this);
+    @BeforeMethod
+    public void setUp() {
+        driver = new ChromeDriver();
+        homePage = new HomePage(driver);
+        loginPage = new LoginPage(driver);
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(8));
     }
 
-    // Methods
-    public LoginPage enterUsername(String name)
-    {
-        username.sendKeys(name);
-        return this;
-    }
+    @Test
+    public void loginForm() {
+        driver.get("https://the-internet.herokuapp.com/");
+        homePage.clickFormAuth();
 
-    public LoginPage enterPassword(String passwordInput)
-    {
-        password.sendKeys(passwordInput);
-        return this;
-    }
-
-    public void clickLogin()
-    {
-        loginButton.click();
+        // Method chaining
+        loginPage.enterUsername(username)
+                .enterPassword(password)
+                .clickLogin();
     }
 }
